@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DOMAIN = (ROOT / "CNAME").read_text(encoding="utf-8").strip()
 BASE = f"https://{DOMAIN}"
 ZONE = ZoneInfo("Europe/Zurich")
-GRUNDSEITEN = ["index.html", "blog/index.html", "logologie/index.html", "ueber-mich.html", "impressum.html"]
+GRUNDSEITEN = ["index.html", "en/index.html", "blog/index.html", "logologie/index.html", "ueber-mich.html", "impressum.html"]
 BEITRAGSORDNER = ["blog", "logologie"]
 
 
