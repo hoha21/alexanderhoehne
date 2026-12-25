@@ -1,40 +1,31 @@
-/* Zeigt die neuesten Beiträge aus mysteriendramen.ch und karmaforschung.ch
-   (nur Beiträge, deren Datum erreicht ist).
-   Liest die RSS-Feeds beider Blogs; ohne JavaScript bleiben die Links darunter stehen. */
+/* Zeigt je Blog die neuesten Beiträge (nur Beiträge, deren Datum erreicht ist).
+   Jede Gruppe .latest-group nennt ihren RSS-Feed (data-feed) und die Anzahl (data-anzahl).
+   Ohne JavaScript oder bei einem Fehler bleiben die Archivlinks stehen. */
 (function () {
-  var box = document.getElementById('neue-beitraege-liste');
-  if (!box || !window.fetch || !window.DOMParser) return;
-  var feeds = [
-    { url: 'https://mysteriendramen.ch/feed.xml', blog: 'mysteriendramen.ch' },
-    { url: 'https://karmaforschung.ch/feed.xml', blog: 'karmaforschung.ch' }
-  ];
-  var fmt = new Intl.DateTimeFormat('de-CH', { day: 'numeric', month: 'long', year: 'numeric' });
-  Promise.all(feeds.map(function (f) {
-    return fetch(f.url).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
-      if (!t) return [];
+  if (!window.fetch || !window.DOMParser) return;
+  var fmt = new Intl.DateTimeFormat('de-CH', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Zurich' });
+  Array.prototype.forEach.call(document.querySelectorAll('.latest-group[data-feed]'), function (gruppe) {
+    fetch(gruppe.getAttribute('data-feed')).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+      if (!t) return;
       var doc = new DOMParser().parseFromString(t, 'application/xml');
-      return Array.prototype.map.call(doc.querySelectorAll('item'), function (it) {
+      var jetzt = new Date();
+      var items = Array.prototype.map.call(doc.querySelectorAll('item'), function (it) {
         var get = function (n) { var e = it.querySelector(n); return e ? e.textContent.trim() : ''; };
-        return { title: get('title'), link: get('link'), date: new Date(get('pubDate')), text: get('description'), blog: f.blog };
+        return { title: get('title'), link: get('link'), date: new Date(get('pubDate')), text: get('description') };
+      }).filter(function (i) { return i.title && /^https:\/\//.test(i.link) && !isNaN(i.date) && i.date <= jetzt; });
+      if (!items.length) return;
+      items.sort(function (a, b) { return b.date - a.date; });
+      var ul = document.createElement('ul');
+      ul.className = 'post-teaser';
+      items.slice(0, Number(gruppe.getAttribute('data-anzahl')) || 2).forEach(function (i) {
+        var li = document.createElement('li');
+        var meta = document.createElement('div'); meta.className = 'meta'; meta.textContent = fmt.format(i.date);
+        var h = document.createElement('h4'); var a = document.createElement('a');
+        a.href = i.link; a.textContent = i.title; h.appendChild(a);
+        var p = document.createElement('p'); p.textContent = i.text;
+        li.appendChild(meta); li.appendChild(h); li.appendChild(p); ul.appendChild(li);
       });
-    }).catch(function () { return []; });
-  })).then(function (lists) {
-    var now = new Date();
-    var items = [].concat.apply([], lists).filter(function (i) { return i.title && i.link && !isNaN(i.date) && i.date <= now; });
-    if (!items.length) return;
-    items.sort(function (a, b) { return b.date - a.date; });
-    var ul = document.createElement('ul');
-    ul.className = 'post-teaser';
-    items.slice(0, 3).forEach(function (i) {
-      var li = document.createElement('li');
-      var meta = document.createElement('div'); meta.className = 'meta';
-      meta.textContent = fmt.format(i.date) + ' · ' + i.blog;
-      var h = document.createElement('h3'); var a = document.createElement('a');
-      a.href = i.link; a.textContent = i.title; h.appendChild(a);
-      var p = document.createElement('p'); p.textContent = i.text;
-      li.appendChild(meta); li.appendChild(h); li.appendChild(p); ul.appendChild(li);
-    });
-    box.innerHTML = '';
-    box.appendChild(ul);
+      gruppe.insertBefore(ul, gruppe.querySelector('.archive'));
+    }).catch(function () {});
   });
 })();

@@ -210,9 +210,9 @@ ul.publications li { padding-left: 0.2rem; }
 /* Neue Beiträge aus den Blogs (per Skript aus den RSS-Feeds) */
 ul.post-teaser { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1.25rem; }
 ul.post-teaser .meta { font-size: 0.82rem; color: var(--ink-soft); letter-spacing: 0.02em; }
-ul.post-teaser h3 { font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; margin: 0.15rem 0 0.3rem; }
-ul.post-teaser h3 a { text-decoration: none; color: var(--ink); }
-ul.post-teaser h3 a:hover { color: var(--accent); }
+ul.post-teaser h4 { font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; margin: 0.15rem 0 0.3rem; }
+ul.post-teaser h4 a { text-decoration: none; color: var(--ink); }
+ul.post-teaser h4 a:hover { color: var(--accent); }
 ul.post-teaser p { margin: 0; color: var(--ink-soft); font-size: 0.97rem; max-width: 40rem; }
 .nowrap { white-space: nowrap; }
 
@@ -241,8 +241,6 @@ a.blog-card:hover { border-color: var(--accent-soft); transform: translateY(-2px
 a.blog-card:hover h3 { color: var(--accent); }
 .blog-name { display: block; font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.35rem; }
 
-.latest { margin-top: 2.25rem; }
-h3.latest-title { font-family: var(--font-display); font-weight: 600; font-size: 1.1rem; margin: 0 0 1rem; color: var(--ink-soft); }
 @media (prefers-reduced-motion: reduce) { a.blog-card { transition: none; } a.blog-card:hover { transform: none; } }
 
 /* Rubrik Logologie: Übersicht und Notizen */
@@ -286,3 +284,16 @@ ol.notes .title a { color: var(--ink); text-decoration: none; }
 ol.notes .title a:hover { color: var(--accent); }
 ol.notes .desc { display: block; color: var(--ink-soft); font-size: 0.95rem; }
 ol.notes .status { display: block; font-size: 0.8rem; color: var(--ink-soft); letter-spacing: 0.02em; }
+
+/* Neueste Beiträge: je Blog eine Gruppe */
+.latest-grid { display: grid; grid-template-columns: 1fr; gap: 2rem; }
+.latest-group h3.blog-name { font-weight: 600; margin: 0 0 0.8rem; }
+.latest-group .archive { margin: 0; font-size: 0.92rem; }
+.latest-group ul.post-teaser + .archive { margin-top: 1rem; }
+@media (min-width: 40em) {
+  .latest-grid { grid-template-columns: 1fr 1fr; }
+  .latest-group.wide { grid-column: 1 / -1; }
+}
+/* Auf schmalen Bildschirmen nur Datum und Titel */
+@media (max-width: 39.99em) { .latest-group ul.post-teaser p { display: none; } }
+.competency p.more { margin-top: 0.7rem; font-size: 0.92rem; }
